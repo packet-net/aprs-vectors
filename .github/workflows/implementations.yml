@@ -144,3 +144,26 @@ jobs:
           grep -q -- '--- PASS: TestVectors ' out.txt
           grep -q -- '--- PASS: TestCodesMatchTheVectors ' out.txt
         working-directory: aprs-go
+
+  dart:
+    name: aprs (Dart)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: vectors-under-test
+      - uses: actions/checkout@v7
+        with:
+          repository: packet-net/aprs-dart
+          path: aprs-dart
+      - name: Use these vectors
+        run: |
+          rm -rf aprs-dart/vectors
+          cp -r vectors-under-test aprs-dart/vectors
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - run: dart pub get
+        working-directory: aprs-dart
+      - run: dart test test/vectors_test.dart
+        working-directory: aprs-dart
